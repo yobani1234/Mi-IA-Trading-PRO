@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101525"><title>Mi IA Trading PRO v3</title>
+<style>
+:root{color-scheme:dark;--bg:#101525;--panel:#1b2337;--panel2:#222c43;--line:#34415e;--muted:#aab6ce;--white:#f5f7ff;--green:#42b66a;--orange:#f39b3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 16px;background:#151d30;border-bottom:1px solid var(--line)}h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.label{font-size:13px;color:var(--muted);margin-bottom:7px}
+select,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:var(--panel2);color:var(--white)}select{width:100%}button{cursor:pointer;font-weight:700}
+.primary{background:var(--green);border-color:var(--green);color:#07150b;width:100%;padding:15px;font-size:17px}
+.small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#151d30;border-radius:12px;padding:12px}.metric strong{display:block;font-size:19px;margin-top:5px}
+.signal{font-size:26px;font-weight:800;text-align:center;padding:15px;border-radius:13px;background:#151d30;margin:10px 0}.wait{color:#f3c66a}
+#chart{height:370px;width:100%;border-radius:12px;overflow:hidden;background:#0c1220}.note{font-size:12px;line-height:1.5;color:var(--muted)}
+.status{display:inline-block;border-radius:99px;padding:5px 9px;background:#44351f;color:#ffd38d;font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px 30px}@media(max-width:420px){#chart{height:330px}.grid{gap:8px}.card{padding:13px}}
+</style></head>
+<body>
+<header><h1>Mi IA Trading PRO <span style="color:var(--orange)">v3</span></h1><p>Panel móvil · Pocket Option NORMAL y OTC · Solo señales y simulación</p></header>
+<main>
+<section class="card"><div class="row"><strong>Panel de análisis</strong><span class="status">Modo de prueba</span></div>
+<div style="margin-top:14px"><div class="label">Selecciona el par</div><select id="pair">
+<option value="FX:EURUSD">EUR/USD</option><option value="FX:EURJPY">EUR/JPY</option><option value="FX:GBPUSD">GBP/USD</option><option value="FX:GBPJPY">GBP/JPY</option><option value="FX:AUDUSD">AUD/USD</option><option value="FX:USDJPY">USD/JPY</option></select></div>
+<div class="grid" style="margin-top:12px">
+<div class="metric"><span class="small">Capital de prueba</span><strong>$1,000</strong></div><div class="metric"><span class="small">Riesgo de referencia (1%)</span><strong>$10</strong></div>
+<div class="metric"><span class="small">Vencimiento elegido</span><strong>1 minuto</strong></div><div class="metric"><span class="small">Indicadores previstos</span><strong>RSI 9 · EMA 21/50 · MACD</strong></div></div></section>
+<section class="card"><div class="row"><strong>Gráfico de mercado</strong><span class="small">Marco 1 minuto</span></div><div id="chart" style="margin-top:10px"></div>
+<p class="note">El gráfico es una referencia de mercado NORMAL. No representa necesariamente los precios OTC de Pocket Option.</p></section>
+<section class="card"><strong>Señal</strong><div class="signal wait" id="signal">ESPERANDO DATOS</div>
+<p class="note" id="explain">Todavía no hay una fuente de cotizaciones conectada para calcular una señal real. No se inventarán señales ni porcentajes de acierto.</p>
+<button class="primary" id="analyze">ANALIZAR MERCADO</button><p class="small" id="time" style="text-align:center;margin:10px 0 0">Análisis manual · No ejecuta operaciones</p></section>
+<section class="card"><strong>Estado del sistema</strong><p class="note">✓ Panel adaptado al teléfono<br>✓ Seis pares disponibles en el selector<br>✓ Capital y riesgo de simulación configurados<br>✓ Botón manual de análisis<br>• Falta conectar una fuente de datos compatible y validar el cálculo RSI 9, EMA 21/50 y MACD antes de emitir CALL o PUT.</p></section>
+<section class="card"><strong>Importante</strong><p class="note">Esta versión no se conecta a tu cuenta de Pocket Option, no pulsa BUY/SELL y no usa dinero real. Las opciones binarias implican riesgo de pérdida. Una señal técnica no garantiza rentabilidad.</p></section>
+</main><footer>Mi IA Trading PRO v3 · Prototipo móvil de solo señales</footer>
+<script>
+function loadChart(){const pair=document.getElementById('pair').value;document.getElementById('chart').innerHTML='';
+if(!window.TradingView){document.getElementById('chart').innerHTML='<p style="padding:18px;color:#aab6ce">No se pudo cargar el gráfico. Comprueba tu conexión.</p>';return;}
+new TradingView.widget({autosize:true,symbol:pair,interval:"1",timezone:"Etc/UTC",theme:"dark",style:"1",locale:"es",enable_publishing:false,hide_top_toolbar:true,hide_legend:true,save_image:false,container_id:"chart",studies:["RSI@tv-basicstudies","MACD@tv-basicstudies"]});}
+document.getElementById('pair').addEventListener('change',loadChart);
+document.getElementById('analyze').addEventListener('click',()=>{document.getElementById('signal').textContent='ESPERAR';document.getElementById('signal').className='signal wait';document.getElementById('explain').textContent='No hay un flujo de precios conectado para calcular RSI, EMA y MACD. Esta versión no emite CALL o PUT sin datos verificables.';document.getElementById('time').textContent='Solicitud: '+new Date().toLocaleString('es');});
+const s=document.createElement('script');s.src='https://s3.tradingview.com/tv.js';s.onload=loadChart;s.onerror=()=>{document.getElementById('chart').innerHTML='<p style="padding:18px;color:#aab6ce">El gráfico necesita internet y permiso para cargar TradingView.</p>';};document.head.appendChild(s);
+</script></body></html>
